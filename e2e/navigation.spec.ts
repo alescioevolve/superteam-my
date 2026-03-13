@@ -46,6 +46,7 @@ test.describe("Navigation", () => {
   test("404 back to home link should work", async ({ page }) => {
     await page.goto("/nonexistent-page");
     await page.getByRole("link", { name: /Back to Home/i }).click();
+    await page.waitForURL("/", { timeout: 15000 });
     await expect(page).toHaveURL("/");
   });
 });

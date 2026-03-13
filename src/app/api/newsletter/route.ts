@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
   email: z.string().email("Invalid email address"),
@@ -10,11 +11,25 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { email } = schema.parse(body);
 
-    // In production, this would insert into Supabase
-    // const supabase = createClient();
-    // await supabase.from('newsletter_subscribers').insert({ email });
+    const supabase = await createClient();
+    const { error: dbError } = await supabase
+      .from("newsletter_subscribers")
+      .insert({ email });
 
-    console.log("Newsletter subscription:", email);
+    if (dbError) {
+      // Duplicate email
+      if (dbError.code === "23505") {
+        return NextResponse.json(
+          { message: "You're already subscribed!" },
+          { status: 200 }
+        );
+      }
+      console.error("Supabase insert error:", dbError);
+      return NextResponse.json(
+        { error: "Failed to subscribe. Please try again." },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json(
       { message: "Successfully subscribed!" },

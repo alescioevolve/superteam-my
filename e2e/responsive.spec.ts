@@ -16,10 +16,14 @@ test.describe("Responsive Design", () => {
     await page.goto("/");
     const menuButton = page.getByRole("button", { name: /menu/i });
     await menuButton.click();
-    // Should show navigation links in mobile menu
-    const header = page.locator("header");
-    await expect(header.getByRole("link", { name: "Home" })).toBeVisible();
-    await expect(header.getByRole("link", { name: "Members" })).toBeVisible();
+    // Should show navigation links in mobile menu (wait for animation)
+    const banner = page.getByRole("banner");
+    await expect(
+      banner.getByRole("link", { name: "Home" })
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      banner.getByRole("link", { name: "Members" })
+    ).toBeVisible();
   });
 
   test("desktop: should show full navbar links", async ({ page }) => {

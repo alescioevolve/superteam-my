@@ -59,12 +59,20 @@ test.describe("Members Directory Page", () => {
   });
 
   test("should show empty state when no results match", async ({ page }) => {
+    // Wait for member cards to load first
+    await expect(page.locator(".glass.rounded-2xl").first()).toBeVisible({
+      timeout: 15000,
+    });
     const searchInput = page.getByPlaceholder(
       /Search by name, role, or skill/i
     );
     await searchInput.fill("zzzznonexistent12345");
+    // Wait for cards to disappear and empty state to appear
+    await expect(page.locator(".glass.rounded-2xl")).toHaveCount(0, {
+      timeout: 10000,
+    });
     await expect(
       page.getByText(/No members match your search/i)
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible({ timeout: 15000 });
   });
 });

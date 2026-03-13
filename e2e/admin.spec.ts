@@ -61,6 +61,7 @@ test.describe("Admin Panel", () => {
     await page.goto("/admin/members");
     const backLink = page.locator('a[href="/admin"]').first();
     await backLink.click();
+    await page.waitForURL("/admin");
     await expect(page).toHaveURL("/admin");
   });
 });
